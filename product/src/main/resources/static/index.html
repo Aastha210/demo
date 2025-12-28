@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #667eea, #764ba2);
+        }
+
+        .box {
+            width: 70%;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .delete {
+            background: red;
+        }
+
+        .update {
+            background: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Product Management CRUD App</h2>
+
+    <input type="text" id="name" placeholder="Product Name">
+    <input type="number" id="price" placeholder="Price">
+    <button onclick="addProduct()">Add</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="data"></tbody>
+    </table>
+</div>
+
+<script>
+    const url = "http://localhost:8080/products";
+
+    function loadProducts() {
+        fetch(url)
+            .then(res => res.json())
+            .then(products => {
+                let rows = "";
+                products.forEach(p => {
+                    rows += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.name}</td>
+                            <td>${p.price}</td>
+                            <td>
+                                <button class="update" onclick="updateProduct(${p.id})">Update</button>
+                                <button class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+                            </td>
+                        </tr>`;
+                });
+                document.getElementById("data").innerHTML = rows;
+            });
+    }
+
+    function addProduct() {
+        fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: document.getElementById("name").value,
+                price: document.getElementById("price").value
+            })
+        }).then(() => loadProducts());
+    }
+
+    function deleteProduct(id) {
+        fetch(url + "/" + id, { method: "DELETE" })
+            .then(() => loadProducts());
+    }
+
+    function updateProduct(id) {
+        const name = prompt("Enter new name:");
+        const price = prompt("Enter new price:");
+
+        fetch(url + "/" + id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, price })
+        }).then(() => loadProducts());
+    }
+
+    loadProducts();
+</script>
+
+</body>
+</html>
